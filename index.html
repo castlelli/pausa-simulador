@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Pausa · Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090d;--panel:#0f131a;--ink:#f1eee6;--muted:#97a0b2;--line:#252c38;--lime:#c8ff2e;--red:#ff5a4a;
+--ui-bg:#f6f6f3;--ui-ink:#14181f;--ui-muted:#5d636d;--ui-line:#e2e3df;--ui-link:#1a5fd0;
+--f:'Inter Tight',system-ui,-apple-system,Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--top:54px;--bottom:26px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(80% 60% at 50% 0%,#16200b,#07090d 70%);color:var(--ink);font:16px/1.45 var(--f);display:grid;place-items:center;padding:24px}
+button{font:inherit;cursor:pointer;color:inherit}
+.device{position:relative;height:min(860px,calc(100dvh - 48px));aspect-ratio:9/19.3;border-radius:58px;padding:11px;background:linear-gradient(160deg,#3a3d44,#16181c 18%,#0b0c0f 60%,#2a2c31);box-shadow:inset 0 0 0 1.5px #4a4d55,inset 0 0 0 4px #0b0c0f,0 50px 100px -20px rgba(0,0,0,.7)}
+.device::before{content:"";position:absolute;right:-3px;top:23%;width:3px;height:9%;border-radius:0 3px 3px 0;background:#2a2c31}
+.device::after{content:"";position:absolute;left:-3px;top:17%;width:3px;height:14%;border-radius:3px 0 0 3px;background:#2a2c31}
+.screen{position:relative;width:100%;height:100%;border-radius:47px;overflow:hidden;background:#000;color:var(--ui-ink)}
+.island{position:absolute;top:11px;left:50%;width:31%;height:31px;transform:translateX(-50%);background:#000;border-radius:20px;z-index:60}
+.sbar{position:absolute;top:0;left:0;right:0;height:var(--top);display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 34px;font-size:15px;font-weight:650;z-index:55;color:#fff;pointer-events:none}
+.screen[data-tone=dark] .sbar{color:var(--ui-ink)}
+.homebar{position:absolute;bottom:8px;left:50%;width:36%;height:5px;border-radius:3px;background:rgba(255,255,255,.85);transform:translateX(-50%);z-index:55}
+.screen[data-tone=dark] .homebar{background:rgba(0,0,0,.8)}
+.layer{position:absolute;inset:0;opacity:0;transform:translateX(24px);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.layer.on{opacity:1;transform:none;pointer-events:auto}
+/* intro */
+#intro{background:radial-gradient(120% 80% at 50% 0%,#1b2410,#07090d 60%);color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px}
+.mk{display:flex;gap:12px;height:64px;margin-bottom:24px}.mk i{width:20px;background:var(--lime);border-radius:6px}
+#intro h3{font-size:32px;letter-spacing:-.035em;margin:0 0 10px}#intro p{color:var(--muted);margin:0 0 28px}
+.go{background:var(--lime);color:#0b0e05;border:0;border-radius:18px;padding:17px 34px;font-weight:750;font-size:18px}
+/* bloqueio */
+#lock{background:radial-gradient(90% 60% at 20% 10%,#4b5d7a,transparent 60%),radial-gradient(90% 70% at 90% 90%,#7a4b5d,transparent 60%),linear-gradient(170deg,#1d2433,#2b2030);color:#fff;text-align:center}
+.clock{margin-top:calc(var(--top) + 40px);font-size:84px;font-weight:300;letter-spacing:-.04em;line-height:1}
+.date{opacity:.85;margin-top:6px;text-transform:capitalize}
+.notif{position:absolute;left:10px;right:10px;top:calc(var(--top) + 190px);display:flex;gap:12px;text-align:left;padding:14px;border-radius:24px;background:rgba(245,245,247,.85);backdrop-filter:blur(18px);color:var(--ui-ink);border:0;opacity:0;transform:translateY(-30px);transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.notif.in{opacity:1;transform:none}
+.appic{flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(160deg,#3d7bf7,#1d4fc4);display:grid;place-items:center;color:#fff;font-size:20px}
+.notif small{display:flex;justify-content:space-between;color:#5d636d;font-size:13px}
+/* e-mail */
+.ui{background:var(--ui-bg)}
+.head{padding:calc(var(--top) + 8px) 18px 10px;font-size:28px;font-weight:700;letter-spacing:-.03em}
+.mail{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:13px 18px;border:0;border-top:1px solid var(--ui-line);background:none;width:100%;text-align:left;color:inherit}
+.av{grid-row:span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.mail .s,.mail .p{grid-column:2/4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.mail .p{color:var(--ui-muted);font-size:14px}
+.mail time{font-size:13px;color:var(--ui-muted)}
+.mail.new{background:#eef3fd}.mail.new b,.mail.new .s{font-weight:750}.mail.new time{color:var(--ui-link);font-weight:700}
+.top2{padding:calc(var(--top) + 4px) 10px 0}.top2 button{background:none;border:0;font-size:26px;width:44px;height:44px}
+.body{position:absolute;top:calc(var(--top) + 52px);bottom:0;left:0;right:0;overflow:auto;padding:0 20px calc(var(--bottom) + 30px)}
+.body h4{font-size:22px;line-height:1.2;margin:4px 0 14px}
+.from{display:grid;grid-template-columns:40px 1fr;gap:0 12px;align-items:center;margin-bottom:18px;font-size:15px}.from .av{width:40px;height:40px;grid-row:span 2;background:#1d5a3a}
+.from small{color:var(--ui-muted);font-size:13px}
+.letter{border:1px solid var(--ui-line);border-radius:14px;overflow:hidden;background:#fff;font-size:15px}
+.lh{background:#1d5a3a;color:#fff;padding:14px 18px;font-weight:700}.lb{padding:18px}.lb p{margin:0 0 12px}
+.cta{display:block;text-align:center;background:#1d5a3a;color:#fff;border-radius:10px;padding:14px;font-weight:700;text-decoration:none;margin:16px 0 12px}
+.lb a.u{color:var(--ui-link);word-break:break-all}
+/* navegador */
+.burl{margin:calc(var(--top) + 2px) 12px 0;display:flex;align-items:center;gap:8px;background:#e6e7e2;border-radius:22px;padding:0 6px 0 14px;height:46px}
+.burl input{flex:1;min-width:0;border:0;background:transparent;font:600 15px var(--mono);color:var(--ui-ink);outline:none}
+.burl button{border:0;background:var(--ui-ink);color:#fff;border-radius:16px;height:34px;padding:0 14px;font-weight:700}
+#bico{font-size:15px}
+.bpage{position:absolute;top:calc(var(--top) + 60px);bottom:0;left:0;right:0;overflow:auto;padding:14px 20px calc(var(--bottom) + 24px)}
+.bpage h3{font-size:28px;letter-spacing:-.03em;line-height:1.05;margin:6px 0 10px}.bpage p{color:#4f5763;font-size:15px}
+.tag{display:inline-block;background:var(--ui-ink);color:var(--lime);font-size:12px;font-weight:700;padding:7px 12px;border-radius:30px}
+.tag.w{background:#ffe3df;color:#a3170a}
+.card{background:#fff;border:1px solid var(--ui-line);border-radius:16px;padding:12px 16px;margin-bottom:10px;font-size:15px}
+.card small{display:block;font-size:11px;color:var(--ui-muted);text-transform:uppercase;letter-spacing:.1em}.card b{font-family:var(--mono);font-size:14px;word-break:break-all}
+.pb{display:block;width:100%;text-align:center;border-radius:16px;padding:15px;font-weight:700;text-decoration:none;border:1px solid #cfd2cc;background:transparent;color:var(--ui-ink);margin-top:8px}
+.pb.d{background:var(--ui-ink);color:#fff;border-color:var(--ui-ink)}
+/* folha do Pausa */
+.dim{position:absolute;inset:0;background:rgba(7,9,13,.62);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:45;background:var(--panel);color:var(--ink);border-radius:30px 30px 0 0;padding:14px 22px calc(var(--bottom) + 18px);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,1.2,.4,1);max-height:90%;overflow:auto;border-top:1px solid #3d4d14}
+.open .dim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.bl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--lime);margin-bottom:10px}
+.sheet h4{font-size:26px;letter-spacing:-.03em;margin:0 0 12px}
+.mm{border-radius:14px;background:#1a1f29;padding:12px 14px;margin-bottom:12px;font-size:13px;display:grid;gap:6px}
+.mm div{display:grid;grid-template-columns:84px 1fr;gap:8px}.mm span{color:var(--muted)}.mm b{font-family:var(--mono);word-break:break-all}.mm .f{color:var(--red)}
+.q{font-size:17px;margin:0 0 12px}
+.why{margin:0 0 12px;padding-left:18px;font-size:13px;color:var(--muted)}
+.safe{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}.safe small{display:block;font-size:11px;color:var(--muted);letter-spacing:.1em}.safe b{font-family:var(--mono);color:var(--lime);word-break:break-all}
+.sb{display:block;width:100%;border-radius:16px;padding:15px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);margin-top:8px}
+.sb.y{background:var(--lime);color:#0b0e05;border-color:var(--lime)}
+.coach{position:absolute;left:50%;bottom:calc(var(--bottom) + 80px);transform:translateX(-50%);z-index:50;background:rgba(10,12,16,.88);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.coach.in{opacity:1}
+/* mobile: tela inteira, sem moldura */
+@media (max-width:640px){
+  :root{--top:calc(env(safe-area-inset-top,0px) + 12px);--bottom:env(safe-area-inset-bottom,0px)}
+  body{padding:0;overflow:hidden}
+  .device{position:fixed;inset:0;height:100%;width:100%;aspect-ratio:auto;border-radius:0;padding:0;box-shadow:none}
+  .device::before,.device::after,.island,.sbar,.homebar{display:none}.screen{border-radius:0}
+}
+</style></head><body>
+<div class="device"><div class="screen" id="screen" data-tone="light">
+  <div class="island"></div>
+  <div class="sbar"><span class="t">9:41</span><span>5G ▮</span></div>
+
+  <div class="layer on" id="intro"><div class="mk"><i></i><i></i></div><h3>Demonstração Pausa</h3><p>Você vai receber um e-mail.<br>Use este celular como usaria o seu.</p><button class="go" data-a="start">Começar</button></div>
+
+  <div class="layer" id="lock"><div class="clock t">9:41</div><div class="date" id="date"></div>
+    <button class="notif" id="notif" data-a="inbox"><span class="appic">✉</span><span><small><span>E-mail</span><span>agora</span></small><b>Receita Federal</b><br>Pendência no seu CPF: regularize até hoje às 23:59</span></button></div>
+
+  <div class="layer ui" id="inbox"><div class="head">Caixa de entrada</div>
+    <button class="mail new" data-a="mail"><span class="av" style="background:#1d5a3a">RF</span><b>Receita Federal</b><time>agora</time><span class="s">Pendência no seu CPF: regularize hoje</span><span class="p">Prezado(a) contribuinte, identificamos uma pendência…</span></button>
+    <div class="mail"><span class="av" style="background:#b4572e">A</span><span>Ana</span><time>08:14</time><span class="s">Fotos do almoço de domingo</span><span class="p">Mãe, separei as melhores pra você ver ❤</span></div>
+    <div class="mail"><span class="av" style="background:#5b4bb4">F</span><span>Farmácia do Bairro</span><time>ontem</time><span class="s">Seu pedido saiu para entrega</span><span class="p">O pedido chega hoje entre 14h e 18h.</span></div>
+    <div class="mail"><span class="av" style="background:#2e6db4">C</span><span>Clube de Leitura</span><time>ter.</time><span class="s">Encontro na quinta às 15h</span><span class="p">Vamos conversar sobre o capítulo 4.</span></div>
+  </div>
+
+  <div class="layer ui" id="mail"><div class="top2"><button data-a="inbox" aria-label="Voltar">‹</button></div>
+    <div class="body"><h4>Pendência no seu CPF: regularize hoje</h4>
+      <div class="from"><span class="av">RF</span><b>Receita Federal</b><small>atendimento@receita-federal-gov.com</small></div>
+      <div class="letter"><div class="lh">RECEITA FEDERAL · Atendimento</div><div class="lb">
+        <p>Prezado(a) contribuinte,</p>
+        <p>Identificamos uma <b>pendência na sua Declaração de Imposto de Renda 2026</b>. Para evitar a suspensão do seu CPF, regularize até <b>hoje, às 23:59</b>.</p>
+        <a class="cta" href="#" data-a="phish">Regularizar no gov.br</a>
+        <p style="font-size:13px;color:var(--ui-muted)">Se o botão não funcionar, acesse: <a class="u" href="#" data-a="phish">https://www.gov.br/receitafederal/regularizar</a></p>
+      </div></div>
+    </div></div>
+
+  <div class="layer" id="browser" style="background:var(--ui-bg)">
+    <form class="burl" id="form" autocomplete="off"><span id="bico">🔍</span><input id="url" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="Digite um link…" aria-label="Endereço"><button>Ir</button></form>
+    <div class="bpage" id="bpage"></div></div>
+
+  <div class="dim" id="dim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="coach" id="coach"></div>
+  <div class="homebar"></div>
+</div></div>
+
+<script>
+'use strict';
+// dicionário: o que o golpe imita → link oficial (mais específico primeiro; "gov" por último)
+const DICT = [
+  ['consultar dinheiro esquecido no Valores a Receber', /valores?.?a?.?receber|dinheiro.?esquecido/, 'https://valoresareceber.bcb.gov.br'],
+  ['consultar seu benefício no Meu INSS', /inss|aposentad|beneficio/, 'https://meu.inss.gov.br'],
+  ['regularizar seu CPF ou sua declaração na Receita Federal', /receita|\bcpf\b|irpf|imposto|restitui/, 'https://www.gov.br/receitafederal/pt-br'],
+  ['acessar o Meu SUS Digital', /\bsus\b|vacina/, 'https://meususdigital.saude.gov.br'],
+  ['consultar o Bolsa Família, FGTS ou Caixa Tem', /bolsa.?familia|caixa|fgts|auxilio/, 'https://www.caixa.gov.br'],
+  ['rastrear sua encomenda', /correio|rastrei|encomenda|sedex/, 'https://rastreamento.correios.com.br'],
+  ['consultar multas ou sua CNH', /detran|\bcnh\b|multa|ipva/, 'https://www.gov.br/transportes/pt-br'],
+  ['entender ou contestar um Pix', /\bpix|banco.?central|bacen/, 'https://www.bcb.gov.br/estabilidadefinanceira/pix'],
+  ['acessar sua conta Nubank', /nu.?bank/, 'https://nubank.com.br'],
+  ['acessar sua conta Itaú', /itau/, 'https://www.itau.com.br'],
+  ['acessar sua conta Banco do Brasil', /banco.?do.?brasil|\bbb\b/, 'https://www.bb.com.br'],
+  ['negociar dívidas na Serasa', /serasa|limpa.?nome|divida/, 'https://www.serasa.com.br'],
+  ['comprar no Mercado Livre', /mercado.?livre/, 'https://www.mercadolivre.com.br'],
+  ['proteger sua conta do WhatsApp', /whats|wpp/, 'https://faq.whatsapp.com'],
+  ['recuperar seu acesso ao gov.br', /gov/, 'https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/atendimento-gov.br'],
+];
+const TRUSTED = ['gov.br', 'correios.com.br', 'nubank.com.br', 'itau.com.br', 'bb.com.br', 'serasa.com.br', 'mercadolivre.com.br', 'whatsapp.com'];
+const PHISH = 'https://gov-br.receita-regularizacao.top/cpf/regularizar', PHISH_TEXT = 'www.gov.br';
+const deleet = s => s.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+
+function analyze(raw, shown) {
+  let u; try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw.trim()); } catch { return { state: 'invalid' }; }
+  const host = u.hostname.toLowerCase(), bare = host.replace(/^www\./, '');
+  if (TRUSTED.some(d => bare === d || bare.endsWith('.' + d)) && !u.username) return { state: 'trusted', host, url: u.href };
+  const hay = deleet((u.username + ' ' + host + u.pathname).toLowerCase());
+  const hit = DICT.find(d => d[1].test(hay));
+  const why = [];
+  if (shown && shown !== bare) why.push(`O texto mostra ${shown.replace(/^www\./, '')}, mas o link leva para outro endereço.`);
+  why.push('O destino não é um site oficial.');
+  if (/gov\.br[.-]|gov-br/.test(host)) why.push('Usa "gov.br" no começo para enganar. O que vale é o final do endereço.');
+  if (/\.(xyz|top|online|site|click|example)$/.test(host)) why.push('Termina em um domínio incomum para serviços oficiais.');
+  if (/bloque|urgente|suspens|regulariz|premio/.test(hay)) why.push('Usa palavras de urgência.');
+  return { state: hit ? 'suspect' : 'unknown', host, hit, why, shown };
+}
+
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), sheet = $('#sheet'), bpage = $('#bpage'), input = $('#url');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pretty = h => h.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+let timers = [], cur = null;
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+function show(id, tone) { document.querySelectorAll('.layer').forEach(l => l.classList.toggle('on', l.id === id)); screen.dataset.tone = tone; }
+function coach(t) { const c = $('#coach'); c.textContent = t || ''; c.classList.toggle('in', !!t); }
+function close() { screen.classList.remove('open'); }
+function tick() { const d = new Date(); document.querySelectorAll('.t').forEach(e => e.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })); $('#date').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); }
+tick(); setInterval(tick, 15000);
+
+const A = {
+  start() {
+    const el = document.documentElement;
+    if (matchMedia('(max-width:640px)').matches && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    timers.forEach(clearTimeout); timers = []; close(); $('#notif').classList.remove('in'); show('lock', 'light'); coach('');
+    later(() => { $('#notif').classList.add('in'); try { navigator.vibrate?.([60, 40, 60]); } catch {} later(() => coach('Toque na notificação'), 800); }, 1500);
+  },
+  inbox() { close(); show('inbox', 'dark'); coach('Abra o e-mail da Receita Federal'); },
+  mail() { show('mail', 'dark'); coach('O link parece oficial. Toque nele.'); },
+  phish() { visit(PHISH, PHISH_TEXT); },
+  go() { landed(cur.hit[2], cur.hit[0]); },
+  block() { close(); input.value = ''; bpage.innerHTML = `<span class="tag w">Link não aberto</span><h3>Tudo certo. Nada foi aberto.</h3><p>O endereço <b>${esc(cur.host)}</b> ficou de fora.</p><button class="pb d" data-a="free">Testar outro link</button><button class="pb" data-a="start">Recomeçar</button>`; },
+  anyway() { close(); bpage.innerHTML = `<span class="tag w">Site não verificado</span><h3>Você escolheu continuar.</h3><p>Nesta simulação o site não é carregado.</p><button class="pb d" data-a="free">Testar outro link</button><button class="pb" data-a="start">Recomeçar</button>`; },
+  free() { close(); show('browser', 'dark'); input.value = ''; $('#bico').textContent = '🔍'; bpage.innerHTML = `<span class="tag">‖ Pausa ativo</span><h3>Teste qualquer link</h3><p>Digite um endereço na barra acima. Nada é aberto de verdade.</p><div class="card"><small>Tente</small><b>meu-inss-revisao.online</b></div><div class="card"><small>Ou</small><b>nubank-seguranca.com</b></div><button class="pb" data-a="start">Recomeçar</button>`; coach(''); },
+};
+
+function visit(raw, shown) {
+  const r = analyze(raw, shown);
+  show('browser', 'dark'); coach(''); close();
+  if (r.state === 'invalid') { bpage.innerHTML = '<span class="tag w">Endereço inválido</span><h3>Não deu para ler esse link.</h3>'; return; }
+  input.value = pretty(r.host); bpage.innerHTML = '';
+  if (r.state === 'trusted') return landed(r.url, null);
+  $('#bico').textContent = '⚠️'; cur = r;
+  bpage.innerHTML = '<p style="margin-top:56px;text-align:center;color:var(--ui-muted)">O Pausa segurou este link antes de abrir.</p>';
+  const mm = r.shown && r.shown.replace(/^www\./, '') !== r.host
+    ? `<div class="mm"><div><span>O texto diz</span><b>${esc(r.shown.replace(/^www\./, ''))}</b></div><div><span>O link vai</span><b class="f">${esc(r.host)}</b></div></div>`
+    : `<div class="mm"><div><span>Endereço</span><b class="f">${esc(r.host)}</b></div></div>`;
+  const why = '<ul class="why">' + r.why.slice(0, 4).map(w => `<li>${esc(w)}</li>`).join('') + '</ul>';
+  sheet.innerHTML = r.state === 'suspect'
+    ? `<div class="bl">‖ PAUSA</div><h4>Esse link é suspeito!</h4>${mm}<p class="q">Você está tentando <b>${esc(r.hit[0])}</b>?</p>${why}<div class="safe"><small>O LINK CERTO É</small><b>${esc(pretty(r.hit[2]))}</b></div><button class="sb y" data-a="go">Sim, ir para o link seguro</button><button class="sb" data-a="block">Não abrir</button>`
+    : `<div class="bl">‖ PAUSA</div><h4>Não conseguimos confirmar este link</h4>${mm}${why}<button class="sb y" data-a="block">Não abrir</button><button class="sb" data-a="anyway">Abrir mesmo assim</button>`;
+  setTimeout(() => { screen.classList.add('open'); try { navigator.vibrate?.(30); } catch {} }, 500);
+}
+
+function landed(url, task) {
+  close(); show('browser', 'dark'); input.value = pretty(url); $('#bico').textContent = '🔒';
+  bpage.innerHTML = `<span class="tag">${task ? '‖ Você chegou pelo caminho seguro' : '✓ Endereço oficial'}</span><h3>${esc(task ? task[0].toUpperCase() + task.slice(1) : 'Site oficial')}</h3>
+  <p>${task ? 'O link do e-mail não foi aberto. O Pausa levou você ao endereço oficial.' : 'Este endereço é oficial. O Pausa deixa passar sem aviso.'}</p>
+  <div class="card"><small>Você está em</small><b>${esc(pretty(url))}</b></div>
+  <div class="card"><small>Lembrete</small>Nenhum serviço oficial pede senha ou código por e-mail.</div>
+  <a class="pb d" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir o site oficial de verdade ↗</a>
+  <button class="pb" data-a="free">Testar outro link</button><button class="pb" data-a="start">Recomeçar</button>`;
+  if (task) { coach('Pronto: você chegou ao lugar certo'); later(() => coach(''), 3000); }
+}
+
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; if (el.tagName === 'A' && el.dataset.a === 'phish') e.preventDefault(); A[el.dataset.a]?.(); });
+$('#form').addEventListener('submit', e => { e.preventDefault(); input.blur(); visit(input.value); });
+$('#dim').addEventListener('click', () => cur && A.block());
+</script>
+</body></html>

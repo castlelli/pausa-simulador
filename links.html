@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pausa · Simulador</title>
+<meta name="description" content="Simulador do Pausa: digite um link e veja como o app interrompe endereços suspeitos e leva ao site oficial.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: texto e exemplos à esquerda, celular com navegador à direita; dicionário embaixo */
+:root{color-scheme:dark;
+  --bg:#07090d;--panel:#0f131a;--panel2:#161b24;--ink:#f1eee6;--muted:#97a0b2;--line:#252c38;
+  --lime:#c8ff2e;--lime-ink:#0b0e05;--red:#ff5a4a;--blue:#7cbcff;
+  --display:'Inter Tight',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--display);-webkit-font-smoothing:antialiased}
+a{color:var(--lime)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.mark{display:flex;gap:5px;height:22px}.mark i{width:7px;background:var(--lime);border-radius:2px}
+.tagline{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:start;padding-block:56px 40px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+h1{font-size:clamp(40px,5.2vw,72px);line-height:.98;letter-spacing:-.045em;margin:14px 0 20px;font-weight:750;text-wrap:balance}
+h1 em{font-style:normal;color:var(--lime)}
+.lead{font-size:20px;color:var(--muted);max-width:34em;margin:0 0 30px}
+.steps{display:grid;gap:10px;margin:0 0 34px;padding:0;list-style:none;max-width:34em}
+.steps li{display:flex;gap:14px;align-items:baseline}
+.steps b{font-family:var(--mono);color:var(--lime);font-size:14px;flex:none}
+h2{font-size:15px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 14px;font-family:var(--mono);font-size:13px;display:inline-flex;gap:8px;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--muted)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.chip.ok i{background:var(--lime)}.chip.unk i{background:var(--muted)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:14px}
+.legend span{display:inline-flex;gap:7px;align-items:center}.legend i{width:8px;height:8px;border-radius:50%}
+
+/* celular */
+.phone{position:sticky;top:24px;width:100%;max-width:400px;aspect-ratio:400/820;border-radius:58px;padding:12px;background:linear-gradient(150deg,#2b303b,#0c0f14 45%,#1b1f28);box-shadow:inset 0 0 0 2px #343b48,0 40px 90px rgba(0,0,0,.55)}
+.screen{position:relative;height:100%;border-radius:47px;overflow:hidden;background:#f5f6f2;color:#11161e;display:flex;flex-direction:column}
+.island{position:absolute;top:12px;left:50%;width:110px;height:32px;margin-left:-55px;background:#000;border-radius:20px;z-index:9}
+.sbar{display:flex;justify-content:space-between;padding:16px 30px 0;font-size:14px;font-weight:600;height:50px;flex:none}
+.urlbar{margin:6px 12px 10px;display:flex;align-items:center;gap:8px;background:#e6e8e3;border-radius:22px;padding:0 6px 0 14px;height:46px;flex:none}
+.urlbar svg{width:16px;flex:none}
+.urlbar input{flex:1;min-width:0;border:0;background:transparent;font:600 15px var(--mono);color:#11161e;outline:none}
+.urlbar input::placeholder{color:#666c76;font-weight:500}
+.urlbar button{border:0;background:#11161e;color:#fff;border-radius:16px;height:34px;padding:0 14px;font-weight:700;font-size:14px}
+.page{flex:1;overflow:auto;padding:16px 20px 24px}
+.page h3{font-size:28px;letter-spacing:-.03em;line-height:1.05;margin:6px 0 10px}
+.page p{margin:0 0 14px;color:#4f5763;font-size:15px}
+.ptag{display:inline-flex;gap:8px;align-items:center;background:#11161e;color:var(--lime);font-size:12px;font-weight:700;padding:7px 12px;border-radius:30px;margin-bottom:12px}
+.ptag.warn{background:#ffe3df;color:#a3170a}
+.card{background:#fff;border:1px solid #e0e2dd;border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.card small{display:block;font-size:11px;color:#5d636d;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.card b{font-family:var(--mono);font-size:14px;word-break:break-all}
+.pbtn{display:block;width:100%;text-align:center;border-radius:16px;padding:15px;font-weight:700;font-size:16px;text-decoration:none;border:0;margin-top:6px}
+.pbtn.dark{background:#11161e;color:#fff}
+.pbtn.ghost{background:transparent;border:1px solid #cfd2cc;color:#11161e}
+.homegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.homegrid span{aspect-ratio:1;border-radius:16px;background:#e4e6e1}
+/* folha do Pausa */
+.dim{position:absolute;inset:0;background:rgba(7,9,13,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--panel);color:var(--ink);border-radius:30px 30px 0 0;padding:14px 22px 26px;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,1.25,.4,1);border-top:1px solid #3a4a12;max-height:88%;overflow:auto}
+.open .dim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#3a4150;margin:0 auto 16px}
+.sh-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.sh-mk{width:50px;height:50px;border-radius:15px;background:var(--lime);display:grid;place-items:center;flex:none}
+.sheet h4{font-size:24px;letter-spacing:-.03em;line-height:1.05;margin:0}
+.sh-from{font-family:var(--mono);font-size:12px;color:var(--red);text-decoration:line-through;word-break:break-all;margin-top:4px}
+.sheet .q{font-size:17px;color:#d6dae2;margin:4px 0 12px}
+.why{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.why li{display:flex;gap:8px}.why li::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;background:#3a1714;color:var(--red);font-weight:800;font-size:11px;display:grid;place-items:center}
+.safe{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.safe small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.safe b{font-family:var(--mono);font-size:14px;color:var(--lime);word-break:break-all}
+.sbtn{display:block;width:100%;border-radius:16px;padding:15px;font-weight:700;font-size:16px;border:1px solid var(--line);background:transparent;color:var(--muted);margin-top:8px}
+.sbtn.yes{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+
+/* dicionário */
+.dict{padding-block:40px 70px;border-top:1px solid var(--line)}
+.dict-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.dict-head h2{margin:0}
+.dict-head p{margin:6px 0 0;color:var(--muted);max-width:44em}
+#filter{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;min-width:0;width:280px;max-width:100%}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td code{font-family:var(--mono);font-size:13px;color:var(--muted)}
+td a{font-family:var(--mono);font-size:13px;word-break:break-all}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:40px;padding-block:36px}.phone{position:relative;top:0;margin:auto}}
+@media (prefers-reduced-motion:reduce){.sheet,.dim{transition:none}}
+</style></head><body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark"><i></i><i></i></span>Pausa</div>
+    <div class="tagline">Simulador · Navegador Cidadão</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Demonstração interativa</div>
+      <h1>Antes do clique, <em>um caminho seguro.</em></h1>
+      <p class="lead">O Pausa fica entre a pessoa e o link. Quando um endereço não é oficial, ele interrompe, pergunta o que a pessoa queria fazer e leva ao site certo. O link suspeito nunca abre.</p>
+      <ol class="steps">
+        <li><b>1</b>Digite ou cole um link na barra do celular, ou toque em um exemplo.</li>
+        <li><b>2</b>O Pausa confere o endereço contra o dicionário de serviços oficiais.</li>
+        <li><b>3</b>Se for suspeito, aparece o aviso com o link certo. Um toque leva até lá.</li>
+      </ol>
+      <h2>Experimente com estes links</h2>
+      <div class="chips" id="chips"></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>suspeito</span><span><i style="background:var(--lime)"></i>oficial</span><span><i style="background:var(--muted)"></i>desconhecido</span></div>
+    </div>
+
+    <div class="phone" aria-label="Celular simulado">
+      <div class="screen" id="screen">
+        <div class="island"></div>
+        <div class="sbar"><span>9:41</span><span>5G ▮</span></div>
+        <form class="urlbar" id="urlform" autocomplete="off">
+          <svg id="lockico" viewBox="0 0 24 24" fill="none" stroke="#7a818c" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <label for="url" class="sr" style="position:absolute;left:-9999px">Endereço</label>
+          <input id="url" inputmode="url" spellcheck="false" placeholder="Digite um link…" maxlength="400">
+          <button type="submit">Ir</button>
+        </form>
+        <div class="page" id="page"></div>
+        <div class="dim" id="dim"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dict" id="dicionario">
+    <div class="dict-head">
+      <div><h2>Dicionário de links</h2><p>Cada linha liga o assunto que golpistas imitam ao destino oficial. Se o endereço tiver um desses sinais e não for do domínio oficial, o Pausa oferece o link certo.</p></div>
+      <input id="filter" type="search" placeholder="Filtrar: inss, pix, correios…" aria-label="Filtrar dicionário">
+    </div>
+    <div class="tbl"><table><thead><tr><th>A pessoa provavelmente quer</th><th>Sinais no endereço</th><th>Link certo</th></tr></thead><tbody id="dictbody"></tbody></table></div>
+  </section>
+
+  <footer>Protótipo acadêmico. A checagem roda neste navegador e nenhum link digitado é aberto. Os links de exemplo são fictícios. Projeto independente, sem vínculo com o GOV.BR ou com as empresas citadas.</footer>
+</div>
+
+<script>
+'use strict';
+// ---------- dicionário: o que o golpe imita → destino oficial ----------
+// ordem importa: o mais específico primeiro (ex.: "Valores a Receber" antes de "Banco Central"; "gov" genérico por último)
+const DICT = [
+  { task: 'consultar dinheiro esquecido no Valores a Receber', signs: 'valores a receber, svr, dinheiro esquecido', re: /valores?.?a?.?receber|\bsvr\b|dinheiro.?esquecido/, url: 'https://valoresareceber.bcb.gov.br' },
+  { task: 'consultar seu benefício no Meu INSS', signs: 'inss, aposentadoria, benefício, 13º', re: /inss|aposentad|beneficio|13.?salario|revisao.?da.?vida/, url: 'https://meu.inss.gov.br' },
+  { task: 'regularizar seu CPF ou ver sua restituição', signs: 'receita, cpf, irpf, imposto, restituição', re: /receita|\bcpf\b|irpf|imposto|restitui|malha.?fina/, url: 'https://www.gov.br/receitafederal/pt-br' },
+  { task: 'acessar o Meu SUS Digital', signs: 'sus, vacina, saúde', re: /\bsus\b|meu.?sus|vacina|conecte.?sus/, url: 'https://meususdigital.saude.gov.br' },
+  { task: 'consultar o Bolsa Família ou o Caixa Tem', signs: 'bolsa família, caixa tem, auxílio', re: /bolsa.?familia|caixa.?tem|auxilio|pe.?de.?meia/, url: 'https://www.caixa.gov.br' },
+  { task: 'consultar seu FGTS', signs: 'fgts, saque aniversário', re: /fgts|saque.?aniversario/, url: 'https://www.caixa.gov.br' },
+  { task: 'acessar a Caixa', signs: 'caixa', re: /caixa/, url: 'https://www.caixa.gov.br' },
+  { task: 'rastrear sua encomenda', signs: 'correios, rastreio, encomenda, taxa', re: /correio|rastrei|encomenda|sedex|taxa.?(de.?)?(entrega|alfandeg|importa)/, url: 'https://rastreamento.correios.com.br' },
+  { task: 'consultar multas ou sua CNH', signs: 'detran, cnh, multa, ipva', re: /detran|\bcnh\b|multa|ipva|licenciamento|senatran/, url: 'https://www.gov.br/transportes/pt-br' },
+  { task: 'entender ou contestar um Pix', signs: 'pix, banco central, bacen', re: /\bpix|banco.?central|bacen|\bbcb\b/, url: 'https://www.bcb.gov.br/estabilidadefinanceira/pix' },
+  { task: 'acessar sua conta Nubank', signs: 'nubank, roxinho', re: /nu.?bank|roxinho/, url: 'https://nubank.com.br' },
+  { task: 'acessar sua conta Itaú', signs: 'itau', re: /itau/, url: 'https://www.itau.com.br' },
+  { task: 'acessar sua conta Bradesco', signs: 'bradesco', re: /bradesco/, url: 'https://banco.bradesco' },
+  { task: 'acessar sua conta Banco do Brasil', signs: 'banco do brasil, bb', re: /banco.?do.?brasil|\bbb\b/, url: 'https://www.bb.com.br' },
+  { task: 'acessar sua conta Santander', signs: 'santander', re: /santander/, url: 'https://www.santander.com.br' },
+  { task: 'consultar ou negociar dívidas', signs: 'serasa, limpa nome, dívida', re: /serasa|limpa.?nome|divida|negativad|desenrola/, url: 'https://www.serasa.com.br' },
+  { task: 'comprar no Mercado Livre', signs: 'mercado livre', re: /mercado.?livre|\bmeli\b/, url: 'https://www.mercadolivre.com.br' },
+  { task: 'comprar na Shopee', signs: 'shopee', re: /shopee/, url: 'https://shopee.com.br' },
+  { task: 'comprar na Magalu', signs: 'magalu, magazine luiza', re: /magalu|magazine.?luiza/, url: 'https://www.magazineluiza.com.br' },
+  { task: 'comprar na Amazon', signs: 'amazon', re: /amazon/, url: 'https://www.amazon.com.br' },
+  { task: 'proteger sua conta do WhatsApp', signs: 'whatsapp, zap', re: /whats|\bzap\b|wpp/, url: 'https://faq.whatsapp.com' },
+  { task: 'acessar sua conta Netflix', signs: 'netflix', re: /netflix/, url: 'https://www.netflix.com/br' },
+  { task: 'recuperar seu acesso ao gov.br', signs: 'gov, conta gov, senha gov', re: /gov/, url: 'https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/atendimento-gov.br' },
+];
+const TRUSTED = ['gov.br', 'correios.com.br', 'nubank.com.br', 'itau.com.br', 'banco.bradesco', 'bradesco.com.br', 'bb.com.br', 'santander.com.br', 'serasa.com.br', 'mercadolivre.com.br', 'shopee.com.br', 'magazineluiza.com.br', 'amazon.com.br', 'whatsapp.com', 'netflix.com'];
+const SHORTENERS = ['bit.ly', 'tinyurl.com', 'cutt.ly', 'encurtador.com.br', 't.co', 'is.gd', 'rb.gy', 'shorturl.at', 'tiny.cc', 'ow.ly'];
+const ODD_TLD = /\.(xyz|top|online|site|click|shop|live|info|icu|buzz|lat|vip|club|link|example)$/;
+const URGENCY = /bloque|urgente|suspens|regulariz|premio|ganhou|cancel|pendente|expira|desbloq|ultimo.?aviso/;
+const deleet = s => s.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/@/g, 'a');
+
+function analyze(raw) {
+  const s = raw.trim();
+  if (!s) return null;
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch { return { state: 'invalid', raw: s }; }
+  if (!/^https?:$/.test(u.protocol)) return { state: 'invalid', raw: s };
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  const bare = host.replace(/^www\./, '');
+  const trusted = TRUSTED.find(d => bare === d || bare.endsWith('.' + d));
+  if (trusted && !u.username && !u.password) return { state: 'trusted', host, url: u.href };
+
+  let path = u.pathname; try { path = decodeURIComponent(path); } catch {}
+  const hay = deleet((u.username + ' ' + host + path).toLowerCase()).replace(/_/g, '-');
+  const hit = DICT.find(d => d.re.test(hay));
+  const why = ['Não é um endereço oficial cadastrado.'];
+  if (hit) why.push('Usa o nome de um serviço conhecido fora do site oficial.');
+  if (/\d/.test(host.split('.').slice(0, -1).join('.')) && deleet(host) !== host) why.push('Troca letras por números para parecer oficial.');
+  if (host.includes('xn--')) why.push('Usa letras disfarçadas que imitam outras.');
+  if (/gov\.br\./.test(host) || /\.gov\.br[-.]/.test(host)) why.push('Coloca "gov.br" no começo para enganar. O que vale é o final do endereço.');
+  if (SHORTENERS.includes(bare)) why.push('É um link encurtado. Não dá para saber o destino.');
+  if (ODD_TLD.test(host)) why.push('Termina em um domínio incomum para serviços oficiais.');
+  if (URGENCY.test(hay)) why.push('Usa palavras de urgência, como bloqueio ou prêmio.');
+  if (u.username || u.password) why.push('Esconde o destino real antes de um "@".');
+  return { state: hit ? 'suspect' : 'unknown', host, url: u.href, hit, why };
+}
+
+// ---------- telas do celular ----------
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), page = $('#page'), sheet = $('#sheet'), input = $('#url'), lockico = $('#lockico');
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const prettyUrl = h => h.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>';
+const SEARCH = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
+const PAUSE = '<svg width="22" viewBox="0 0 30 30"><rect x="6" y="4" width="6" height="22" rx="2" fill="#0b0e05"/><rect x="18" y="4" width="6" height="22" rx="2" fill="#0b0e05"/></svg>';
+
+function setBar(text, icon, color) { input.value = text; lockico.innerHTML = icon; lockico.setAttribute('stroke', color); }
+function closeSheet() { screen.classList.remove('open'); }
+
+function home() {
+  closeSheet(); setBar('', SEARCH, '#7a818c');
+  page.innerHTML = `<span class="ptag">${'‖'} Pausa ativo neste navegador</span><h3>Recebeu um link?</h3><p>Digite o endereço na barra acima ou toque em um exemplo ao lado. Nada é aberto de verdade.</p><div class="homegrid">${'<span></span>'.repeat(8)}</div>`;
+}
+
+function landed(url, task, viaPausa) {
+  closeSheet(); setBar(prettyUrl(url), LOCK, '#1b8a3a');
+  const tag = viaPausa ? '‖ Você chegou pelo caminho seguro' : '✓ Endereço oficial verificado';
+  page.innerHTML = `<span class="ptag">${tag}</span><h3>${esc(task ? cap(task) : 'Site oficial')}</h3><p>${viaPausa ? 'O Pausa trocou o link suspeito pelo endereço oficial.' : 'Este endereço está na lista de sites oficiais. O Pausa deixa passar sem aviso.'}</p>
+  <div class="card"><small>Destino</small><b>${esc(prettyUrl(url))}</b></div>
+  <div class="card"><small>Dica</small>Nenhum serviço oficial pede senha ou código por mensagem.</div>
+  <a class="pbtn dark" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir o site oficial de verdade ↗</a>
+  <button class="pbtn ghost" type="button" data-act="home">Testar outro link</button>`;
+}
+
+function blocked(host) {
+  closeSheet(); setBar('', SEARCH, '#7a818c');
+  page.innerHTML = `<span class="ptag warn">Link não aberto</span><h3>Tudo certo. Nada foi aberto.</h3><p>O endereço <b>${esc(host)}</b> ficou de fora. Se precisar do serviço, procure pelo app ou site oficial.</p><button class="pbtn dark" type="button" data-act="home">Testar outro link</button>`;
+}
+
+function unverified(host) {
+  closeSheet(); setBar(host, SEARCH, '#a3170a');
+  page.innerHTML = `<span class="ptag warn">Site não verificado</span><h3>Você escolheu continuar.</h3><p>Nesta simulação o site não é carregado. Na vida real, a pessoa seguiria por conta própria, já avisada.</p><button class="pbtn dark" type="button" data-act="home">Testar outro link</button>`;
+}
+
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+let current = null;
+
+function showSheet(r) {
+  current = r;
+  setBar(r.host, SEARCH, '#a3170a');
+  page.innerHTML = `<p style="margin-top:40px;text-align:center;color:#5d636d">Conferindo o endereço…</p>`;
+  const why = r.why.slice(0, 4).map(w => `<li>${esc(w)}</li>`).join('');
+  sheet.innerHTML = r.state === 'suspect'
+    ? `<div class="grab"></div><div class="sh-head"><div class="sh-mk">${PAUSE}</div><div><h4 id="shTitle">Esse link é suspeito!</h4><div class="sh-from">${esc(r.host)}</div></div></div>
+       <p class="q">Você está tentando <b>${esc(r.hit.task)}</b>?</p><ul class="why">${why}</ul>
+       <div class="safe"><small>O link certo é</small><b>${esc(prettyUrl(r.hit.url))}</b></div>
+       <button class="sbtn yes" type="button" data-act="go">Sim, ir para o link seguro</button>
+       <button class="sbtn" type="button" data-act="block">Não abrir</button>`
+    : `<div class="grab"></div><div class="sh-head"><div class="sh-mk">${PAUSE}</div><div><h4 id="shTitle">Não conseguimos confirmar este link</h4><div class="sh-from">${esc(r.host)}</div></div></div>
+       <p class="q">Este endereço não está entre os sites oficiais que conhecemos.</p><ul class="why">${why}</ul>
+       <button class="sbtn yes" type="button" data-act="block">Não abrir</button>
+       <button class="sbtn" type="button" data-act="anyway">Abrir mesmo assim</button>`;
+  requestAnimationFrame(() => { screen.classList.add('open'); sheet.querySelector('.yes').focus({ preventScroll: true }); });
+}
+
+function visit(raw) {
+  const r = analyze(raw);
+  if (!r) return;
+  if (r.state === 'invalid') { closeSheet(); page.innerHTML = `<span class="ptag warn">Endereço inválido</span><h3>Não deu para ler esse link.</h3><p>Confira se ele foi colado inteiro, por exemplo <b>exemplo.com.br/pagina</b>.</p>`; return; }
+  if (r.state === 'trusted') return landed(r.url, null, false);
+  showSheet(r);
+}
+
+$('#urlform').addEventListener('submit', e => { e.preventDefault(); visit(input.value); });
+screen.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act;
+  if (a === 'home') home();
+  else if (a === 'go' && current) landed(current.hit.url, current.hit.task, true);
+  else if (a === 'block' && current) blocked(current.host);
+  else if (a === 'anyway' && current) unverified(current.host);
+});
+$('#dim').addEventListener('click', () => current && blocked(current.host));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && screen.classList.contains('open') && current) blocked(current.host); });
+
+// ---------- exemplos ----------
+const EXAMPLES = [
+  'gov-br-recuperar.example/conta', 'meu-inss-revisao.online/beneficio', 'valores-a-receber-bcb.site/consulta',
+  'receita-cpf-irregular.top/regularizar', 'correios-taxa-entrega.xyz/pagar', 'nubank-seguranca.com/desbloqueio',
+  'detran-multas.click/pagar', 'g0v-br.example/login', 'gov.br.verificacao-conta.com', 'bit.ly/premio-pix',
+  'https://www.gov.br', 'https://meu.inss.gov.br', 'loja-do-bairro.com.br',
+];
+$('#chips').innerHTML = EXAMPLES.map(x => {
+  const st = analyze(x).state, cls = st === 'trusted' ? 'ok' : st === 'unknown' ? 'unk' : '';
+  return `<button type="button" class="chip ${cls}" data-u="${esc(x)}"><i></i>${esc(prettyUrl(x))}</button>`;
+}).join('');
+$('#chips').addEventListener('click', e => { const c = e.target.closest('[data-u]'); if (c) { input.value = c.dataset.u; visit(c.dataset.u); } });
+
+// ---------- tabela do dicionário ----------
+function renderDict(q = '') {
+  const n = deleet(q.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''));
+  $('#dictbody').innerHTML = DICT.filter(d => !n || (d.task + ' ' + d.signs + ' ' + d.url).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').includes(n))
+    .map(d => `<tr><td>${esc(cap(d.task))}</td><td><code>${esc(d.signs)}</code></td><td><a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(prettyUrl(d.url))}</a></td></tr>`).join('')
+    || '<tr><td colspan="3">Nada encontrado. Tente "inss", "pix" ou "correios".</td></tr>';
+}
+$('#filter').addEventListener('input', e => renderDict(e.target.value));
+renderDict(); home();
+
+// ---------- autoteste: abra com ?test e veja o console ----------
+if (location.search.includes('test')) {
+  const T = (u, st, url) => { const r = analyze(u); console.assert(r.state === st && (!url || r.hit?.url === url), u, r); };
+  T('https://www.gov.br', 'trusted'); T('meu.inss.gov.br/x', 'trusted'); T('GOV.BR.', 'trusted');
+  T('gov.br.golpe.com', 'suspect', DICT.at(-1).url); T('g0v-br.example', 'suspect', DICT.at(-1).url);
+  T('meu-inss-revisao.online', 'suspect', 'https://meu.inss.gov.br');
+  T('valores-a-receber-bcb.site', 'suspect', 'https://valoresareceber.bcb.gov.br');
+  T('fakegov.br', 'suspect'); T('loja-do-bairro.com.br', 'unknown'); T('bit.ly/abc', 'unknown');
+  T('https://gov.br@golpe.com', 'suspect'); T('javascript:alert(1)', 'invalid');
+  console.log('autoteste concluído');
+}
+</script>
+</body></html>
